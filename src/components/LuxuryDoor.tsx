@@ -16,21 +16,23 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
     pixelAudio.playDoorOpen();
     setTimeout(() => {
       onOpened();
-    }, 1350);
+    }, 1500);
   };
 
   return (
     <div className="door-stage">
-      {/* Floating pixel stars */}
-      <div className="pixel-stars" aria-hidden="true">
-        {Array.from({ length: 18 }).map((_, i) => (
+      {/* Soft bokeh & golden dust */}
+      <div className="bokeh-layer" aria-hidden="true">
+        {Array.from({ length: 16 }).map((_, i) => (
           <span
             key={i}
-            className="pixel-star"
+            className="bokeh-orb"
             style={{
-              left: `${(i * 19 + 7) % 94}%`,
-              top: `${(i * 23 + 11) % 88}%`,
-              animationDelay: `${(i % 5) * 0.4}s`,
+              left: `${(i * 19 + 8) % 92}%`,
+              top: `${(i * 23 + 10) % 86}%`,
+              width: `${10 + (i % 4) * 8}px`,
+              height: `${10 + (i % 4) * 8}px`,
+              animationDelay: `${(i % 5) * 0.6}s`,
             }}
           />
         ))}
@@ -38,38 +40,45 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
 
       <div className="door-header-badge">
         <Sparkles size={14} />
-        <span>SPECIAL INVITATION</span>
+        <span>PRIVATE INVITATION</span>
         <Sparkles size={14} />
       </div>
 
       <div className={`door-frame ${opening ? "is-opening" : ""}`} onClick={handleOpen}>
-        {/* Golden pixel arch */}
+        {/* Carved gold arch & crest */}
         <div className="door-arch">
-          <div className="door-crest">★</div>
+          <div className="door-crest">✦</div>
         </div>
 
-        {/* Light burst behind doors */}
+        {/* Volumetric light behind doors */}
         <div className="door-light-spill" />
+        <div className="door-seam-glow" />
 
-        {/* Left Door */}
+        {/* Left Mahogany & Gold Door */}
         <div className="door-leaf door-left">
-          <div className="door-panel-top" />
-          <div className="door-panel-bottom" />
-          <div className="door-knob door-knob-right" />
+          <div className="door-molding-top" />
+          <div className="door-molding-bottom" />
+          <div className="door-handle door-handle-right">
+            <span className="handle-plate" />
+            <span className="handle-knob" />
+          </div>
         </div>
 
-        {/* Right Door */}
+        {/* Right Mahogany & Gold Door */}
         <div className="door-leaf door-right">
-          <div className="door-panel-top" />
-          <div className="door-panel-bottom" />
-          <div className="door-knob door-knob-left" />
+          <div className="door-molding-top" />
+          <div className="door-molding-bottom" />
+          <div className="door-handle door-handle-left">
+            <span className="handle-plate" />
+            <span className="handle-knob" />
+          </div>
         </div>
       </div>
 
-      <button className="pixel-btn-gold door-cta" onClick={handleOpen} disabled={opening}>
-        {opening ? "OPENING..." : "TAP TO OPEN THE LUXURY DOOR"}
+      <button className="luxury-btn-gold door-cta" onClick={handleOpen} disabled={opening}>
+        {opening ? "OPENING THE DOORS..." : "OPEN THE LUXURY DOOR"}
       </button>
-      <p className="door-hint">Turn on sound for the full pixel birthday surprise!</p>
+      <p className="door-hint">Best experienced with sound on</p>
     </div>
   );
 };
