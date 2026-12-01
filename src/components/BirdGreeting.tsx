@@ -56,7 +56,7 @@ export const BirdGreeting: React.FC<BirdGreetingProps> = ({
   }, []);
 
   return (
-    <section className="greeting-stage">
+    <section className="greeting-stage" aria-labelledby="banner-heading">
       <div className="confetti-layer" aria-hidden="true">
         {Array.from({ length: 24 }).map((_, i) => (
           <span
@@ -80,7 +80,7 @@ export const BirdGreeting: React.FC<BirdGreetingProps> = ({
 
         <div className="royal-banner">
           <div className="banner-kicker">Welcoming you in</div>
-          <h1 className="banner-title">{config.bannerTitle}</h1>
+          <h1 id="banner-heading" className="banner-title">{config.bannerTitle}</h1>
           <p className="banner-sub">{config.bannerSubtitle}</p>
         </div>
 
@@ -104,6 +104,7 @@ export const BirdGreeting: React.FC<BirdGreetingProps> = ({
                 type="button"
                 className={`choice-pill ${vehicle === "coupe" ? "active" : ""}`}
                 onClick={() => onSelectVehicle("coupe")}
+                aria-pressed={vehicle === "coupe"}
               >
                 <Car size={16} />
                 <span>Luxury Coupe</span>
@@ -112,6 +113,7 @@ export const BirdGreeting: React.FC<BirdGreetingProps> = ({
                 type="button"
                 className={`choice-pill ${vehicle === "moto" ? "active" : ""}`}
                 onClick={() => onSelectVehicle("moto")}
+                aria-pressed={vehicle === "moto"}
               >
                 <Bike size={16} />
                 <span>Sport Motorcycle</span>
@@ -126,6 +128,7 @@ export const BirdGreeting: React.FC<BirdGreetingProps> = ({
                 type="button"
                 className={`choice-pill ${driveMode === "auto" ? "active" : ""}`}
                 onClick={() => onSelectDriveMode("auto")}
+                aria-pressed={driveMode === "auto"}
               >
                 <Compass size={16} />
                 <span>Auto-Cruise Tour</span>
@@ -134,6 +137,7 @@ export const BirdGreeting: React.FC<BirdGreetingProps> = ({
                 type="button"
                 className={`choice-pill ${driveMode === "manual" ? "active" : ""}`}
                 onClick={() => onSelectDriveMode("manual")}
+                aria-pressed={driveMode === "manual"}
               >
                 <Navigation size={16} />
                 <span>Drive Yourself</span>

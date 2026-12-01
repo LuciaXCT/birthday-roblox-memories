@@ -5,9 +5,11 @@ class GardenAudio {
   private isPlayingBgm = false;
   private step = 0;
 
-  private ensureCtx() {
+  private ensureCtx(): AudioContext | null {
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx = window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
     if (this.ctx.state === "suspended") {
@@ -19,6 +21,7 @@ class GardenAudio {
   playTone(freq: number, duration = 0.22, type: OscillatorType = "sine", gainVal = 0.05, delay = 0) {
     try {
       const ctx = this.ensureCtx();
+      if (!ctx) return;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
@@ -61,7 +64,7 @@ class GardenAudio {
       return false;
     }
 
-    this.ensureCtx();
+    if (!this.ensureCtx()) return false;
     this.isPlayingBgm = true;
     const notes = [
       392, 392, 440, 392, 523.25, 493.88, 0,
@@ -71,7 +74,7 @@ class GardenAudio {
     ];
     this.step = 0;
     this.bgmTimer = window.setInterval(() => {
-      const f = notes[this.step % notes.length];
+      const f = notes[this.step % notes.length]!;
       if (f > 0) this.playTone(f, 0.36, "sine", 0.038, 0);
       this.step++;
     }, 360);

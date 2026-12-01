@@ -130,7 +130,7 @@ export const GardenRoadTrip: React.FC<GardenRoadTripProps> = ({
         y: cy,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 1.2,
-        color: colors[i % colors.length],
+        color: colors[i % colors.length]!,
         life: 1.0,
       });
     }
@@ -626,6 +626,19 @@ export const GardenRoadTrip: React.FC<GardenRoadTripProps> = ({
     setPausedForCard(false);
   };
 
+  const openMemory = (memory: RobloxMemory) => {
+    setActiveMemory(memory);
+    setPausedForCard(true);
+  };
+
+  const moveMemory = (direction: -1 | 1) => {
+    if (!activeMemory || memories.length === 0) return;
+    const currentIndex = memories.findIndex((memory) => memory.id === activeMemory.id);
+    const nextIndex = (currentIndex + direction + memories.length) % memories.length;
+    const nextMemory = memories[nextIndex];
+    if (nextMemory) openMemory(nextMemory);
+  };
+
   const handleRestartRide = () => {
     carRef.current = { x: 90, speed: 0, wheelAngle: 0 };
     visitedArchesRef.current.clear();
@@ -707,7 +720,14 @@ export const GardenRoadTrip: React.FC<GardenRoadTripProps> = ({
 
       {/* Main Panoramic Scenic Canvas */}
       <div className="canvas-frame">
-        <canvas ref={canvasRef} width={VIEW_W} height={VIEW_H} className="roblox-canvas" />
+      <canvas
+        ref={canvasRef}
+        width={VIEW_W}
+        height={VIEW_H}
+        className="roblox-canvas"
+        role="img"
+        aria-label="A twilight garden road with glowing memory arches and a birthday gazebo"
+      />
       </div>
 
       {/* Controls & Chapter Jump Strip */}
@@ -716,29 +736,36 @@ export const GardenRoadTrip: React.FC<GardenRoadTripProps> = ({
           <div className="dpad">
             <button
               className="dpad-btn"
-              onMouseDown={() => (keysRef.current.left = true)}
-              onMouseUp={() => (keysRef.current.left = false)}
-              onMouseLeave={() => (keysRef.current.left = false)}
-              onTouchStart={(e) => {
-                e.preventDefault();
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
                 keysRef.current.left = true;
               }}
-              onTouchEnd={() => (keysRef.current.left = false)}
+              onPointerUp={() => (keysRef.current.left = false)}
+              onPointerCancel={() => (keysRef.current.left = false)}
             >
               <ChevronLeft size={14} /> Reverse
             </button>
             <button
               className="dpad-btn"
-              onMouseDown={() => (keysRef.current.right = true)}
-              onMouseUp={() => (keysRef.current.right = false)}
-              onMouseLeave={() => (keysRef.current.right = false)}
-              onTouchStart={(e) => {
-                e.preventDefault();
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
                 keysRef.current.right = true;
               }}
-              onTouchEnd={() => (keysRef.current.right = false)}
+              onPointerUp={() => (keysRef.current.right = false)}
+              onPointerCancel={() => (keysRef.current.right = false)}
             >
               Drive <ChevronRight size={14} />
+            </button>
+            <button
+              className="dpad-btn dpad-boost"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                keysRef.current.boost = true;
+              }}
+              onPointerUp={() => (keysRef.current.boost = false)}
+              onPointerCancel={() => (keysRef.current.boost = false)}
+            >
+              Space boost
             </button>
           </div>
         ) : (
@@ -755,10 +782,7 @@ export const GardenRoadTrip: React.FC<GardenRoadTripProps> = ({
                 key={m.id}
                 className={`mem-pill ${seen ? "unlocked" : ""}`}
                 style={{ borderColor: seen ? m.accent : undefined }}
-                onClick={() => {
-                  setActiveMemory(m);
-                  setPausedForCard(true);
-                }}
+                onClick={() => openMemory(m)}
               >
                 {m.date}
               </button>
@@ -774,6 +798,9 @@ export const GardenRoadTrip: React.FC<GardenRoadTripProps> = ({
             className="pixel-modal"
             style={{ borderColor: activeMemory.accent }}
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="memory-title"
           >
             <button className="modal-close" onClick={handleContinueCruise}>
               <X size={16} />
@@ -781,7 +808,7 @@ export const GardenRoadTrip: React.FC<GardenRoadTripProps> = ({
             <div className="modal-badge" style={{ backgroundColor: activeMemory.accent }}>
               {activeMemory.date}
             </div>
-            <h2 className="modal-title" style={{ color: activeMemory.accent }}>
+            <h2 id="memory-title" className="modal-title" style={{ color: activeMemory.accent }}>
               {activeMemory.title}
             </h2>
             <div className="modal-game">{activeMemory.game}</div>
@@ -789,15 +816,35 @@ export const GardenRoadTrip: React.FC<GardenRoadTripProps> = ({
             {activeMemory.imageUrl && (
               <img src={activeMemory.imageUrl} alt={activeMemory.title} className="modal-photo" />
             )}
+            {!activeMemory.imageUrl && (
+              <div className="memory-photo-placeholder">
+                <Sparkles size={20} />
+                <span>Add a Roblox screenshot in Customize</span>
+              </div>
+            )}
 
             <p className="modal-caption">{activeMemory.caption}</p>
 
-            <div style={{ marginTop: 22 }}>
+            <div className="memory-actions">
+              <button className="quiet-button" onClick={() => moveMemory(-1)} aria-label="Previous memory">
+                <ChevronLeft size={15} /> Previous
+              </button>
               <button className="luxury-btn-gold" onClick={handleContinueCruise}>
-                <Play size={14} style={{ display: "inline", marginRight: 6 }} />
-                Continue Cruise
+                <Play size={14} style={{ display: "inline", marginRight: 6 }} /> Continue Cruise
+              </button>
+              <button className="quiet-button" onClick={() => moveMemory(1)} aria-label="Next memory">
+                Next <ChevronRight size={15} />
               </button>
             </div>
+            <button
+              className="manual-link"
+              onClick={() => {
+                onChangeDriveMode("manual");
+                handleContinueCruise();
+              }}
+            >
+              Switch to Manual Drive
+            </button>
           </div>
         </div>
       )}

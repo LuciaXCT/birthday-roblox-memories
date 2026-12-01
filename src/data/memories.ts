@@ -103,16 +103,58 @@ export const DEFAULT_MEMORIES: RobloxMemory[] = [
 const CONFIG_KEY = "garden_roadtrip_config_v1";
 const MEMORIES_KEY = "garden_roadtrip_memories_v1";
 
+const isVehicleStyle = (value: unknown): value is RobloxMemory["houseStyle"] =>
+  ["cottage", "villa", "conservatory", "tower", "cabin", "pavilion"].includes(String(value));
+
+function sanitizeMemory(value: unknown, fallback: RobloxMemory): RobloxMemory {
+  if (!value || typeof value !== "object") return fallback;
+  const candidate = value as Partial<RobloxMemory>;
+  return {
+    ...fallback,
+    ...candidate,
+    id: fallback.id,
+    title: typeof candidate.title === "string" ? candidate.title : fallback.title,
+    game: typeof candidate.game === "string" ? candidate.game : fallback.game,
+    date: typeof candidate.date === "string" ? candidate.date : fallback.date,
+    caption: typeof candidate.caption === "string" ? candidate.caption : fallback.caption,
+    accent: typeof candidate.accent === "string" ? candidate.accent : fallback.accent,
+    archX: fallback.archX,
+    houseStyle: isVehicleStyle(candidate.houseStyle) ? candidate.houseStyle : fallback.houseStyle,
+    imageUrl: typeof candidate.imageUrl === "string" ? candidate.imageUrl : undefined,
+  };
+}
+
+function sanitizeMemories(value: unknown): RobloxMemory[] {
+  if (!Array.isArray(value)) return DEFAULT_MEMORIES;
+  return DEFAULT_MEMORIES.map((fallback) => {
+    const saved = value.find((item) => item && typeof item === "object" && (item as { id?: unknown }).id === fallback.id);
+    return sanitizeMemory(saved, fallback);
+  });
+}
+
+function sanitizeConfig(value: unknown): BirthdayConfig {
+  if (!value || typeof value !== "object") return DEFAULT_CONFIG;
+  const candidate = value as Partial<BirthdayConfig>;
+  return {
+    friendName: typeof candidate.friendName === "string" ? candidate.friendName : DEFAULT_CONFIG.friendName,
+    senderName: typeof candidate.senderName === "string" ? candidate.senderName : DEFAULT_CONFIG.senderName,
+    bannerTitle: typeof candidate.bannerTitle === "string" ? candidate.bannerTitle : DEFAULT_CONFIG.bannerTitle,
+    bannerSubtitle:
+      typeof candidate.bannerSubtitle === "string" ? candidate.bannerSubtitle : DEFAULT_CONFIG.bannerSubtitle,
+    finalWish: typeof candidate.finalWish === "string" ? candidate.finalWish : DEFAULT_CONFIG.finalWish,
+  };
+}
+
 export function loadSavedData(): { config: BirthdayConfig; memories: RobloxMemory[] } {
   try {
     const rawCfg = localStorage.getItem(CONFIG_KEY);
     const rawMem = localStorage.getItem(MEMORIES_KEY);
     return {
-      config: rawCfg ? { ...DEFAULT_CONFIG, ...JSON.parse(rawCfg) } : DEFAULT_CONFIG,
-      memories: rawMem ? JSON.parse(rawMem) : DEFAULT_MEMORIES,
+      config: rawCfg ? sanitizeConfig(JSON.parse(rawCfg)) : DEFAULT_CONFIG,
+      memories: rawMem ? sanitizeMemories(JSON.parse(rawMem)) : DEFAULT_MEMORIES,
     };
   } catch {
-    return { config: DEFAULT_CONFIG, memories: DEFAULT_MEMORIES };
+    return { config: { ...DEFAULT_CONFIG }, memories: DEFAULT_MEMORIES.map((memory) => ({ ...memory })) };
   }
 }
 

@@ -20,7 +20,7 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
   };
 
   return (
-    <section className="door-stage">
+    <section className="door-stage" aria-labelledby="door-heading">
       <div className="bokeh-layer" aria-hidden="true">
         {Array.from({ length: 16 }).map((_, i) => (
           <span
@@ -43,7 +43,17 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
         <Sparkles size={14} />
       </div>
 
-      <div className={`door-frame ${opening ? "is-opening" : ""}`} onClick={handleOpen}>
+      <h1 id="door-heading" className="sr-only">
+        A birthday invitation to a twilight garden
+      </h1>
+
+      <button
+        type="button"
+        className={`door-frame ${opening ? "is-opening" : ""}`}
+        onClick={handleOpen}
+        aria-label="Open the garden doors"
+        disabled={opening}
+      >
         <div className="door-arch">
           <div className="door-crest">✦</div>
         </div>
@@ -68,7 +78,7 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
             <span className="handle-knob" />
           </div>
         </div>
-      </div>
+      </button>
 
       <button className="luxury-btn-gold" onClick={handleOpen} disabled={opening}>
         {opening ? "Opening the garden doors..." : "Step through the doors"}
