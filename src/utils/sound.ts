@@ -1,5 +1,5 @@
 // brokie was here >:3 | @quieterdown! | 6767 gng
-class PixelAudio {
+class GardenAudio {
   private ctx: AudioContext | null = null;
   private bgmTimer: number | null = null;
   private isPlayingBgm = false;
@@ -16,37 +16,40 @@ class PixelAudio {
     return this.ctx;
   }
 
-  playTone(freq: number, duration = 0.14, type: OscillatorType = "square", gainVal = 0.06, delay = 0) {
+  playTone(freq: number, duration = 0.22, type: OscillatorType = "sine", gainVal = 0.05, delay = 0) {
     try {
       const ctx = this.ensureCtx();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-      gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.linearRampToValueAtTime(gainVal, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + delay + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(ctx.currentTime + delay);
       osc.stop(ctx.currentTime + delay + duration);
     } catch {
-      // ignore audio context errors before user gesture
+      // ignore audio errors before user gesture
     }
   }
 
   playDoorOpen() {
-    const notes = [392, 493.88, 587.33, 783.99, 987.77];
-    notes.forEach((n, i) => this.playTone(n, 0.28, "triangle", 0.08, i * 0.09));
+    [329.63, 415.3, 493.88, 659.25, 830.61].forEach((n, i) =>
+      this.playTone(n, 0.45, "triangle", 0.06, i * 0.11)
+    );
   }
 
-  playJump() {
-    this.playTone(320, 0.08, "square", 0.04, 0);
-    this.playTone(520, 0.1, "square", 0.04, 0.05);
+  playArchChime() {
+    [523.25, 659.25, 783.99, 987.77].forEach((n, i) =>
+      this.playTone(n, 0.32, "sine", 0.055, i * 0.07)
+    );
   }
 
-  playMemoryUnlock() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((n, i) =>
-      this.playTone(n, 0.18, "triangle", 0.07, i * 0.06)
+  playFirework() {
+    [587.33, 739.99, 880, 1174.66].forEach((n, i) =>
+      this.playTone(n, 0.35, "triangle", 0.06, i * 0.06)
     );
   }
 
@@ -60,8 +63,7 @@ class PixelAudio {
 
     this.ensureCtx();
     this.isPlayingBgm = true;
-    // Cozy 8-bit birthday / pixel plaza melody
-    const melody = [
+    const notes = [
       392, 392, 440, 392, 523.25, 493.88, 0,
       392, 392, 440, 392, 587.33, 523.25, 0,
       392, 392, 783.99, 659.25, 523.25, 493.88, 440,
@@ -69,14 +71,12 @@ class PixelAudio {
     ];
     this.step = 0;
     this.bgmTimer = window.setInterval(() => {
-      const freq = melody[this.step % melody.length];
-      if (freq > 0) {
-        this.playTone(freq, 0.24, "triangle", 0.045, 0);
-      }
+      const f = notes[this.step % notes.length];
+      if (f > 0) this.playTone(f, 0.36, "sine", 0.038, 0);
       this.step++;
-    }, 320);
+    }, 360);
     return true;
   }
 }
 
-export const pixelAudio = new PixelAudio();
+export const gardenAudio = new GardenAudio();

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { pixelAudio } from "../utils/sound";
+import { gardenAudio } from "../utils/sound";
 
 // brokie was here >:3 | @quieterdown! | 6767 gng
 interface LuxuryDoorProps {
@@ -13,15 +13,14 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
   const handleOpen = () => {
     if (opening) return;
     setOpening(true);
-    pixelAudio.playDoorOpen();
+    gardenAudio.playDoorOpen();
     setTimeout(() => {
       onOpened();
     }, 1500);
   };
 
   return (
-    <div className="door-stage">
-      {/* Soft bokeh & golden dust */}
+    <section className="door-stage">
       <div className="bokeh-layer" aria-hidden="true">
         {Array.from({ length: 16 }).map((_, i) => (
           <span
@@ -40,21 +39,18 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
 
       <div className="door-header-badge">
         <Sparkles size={14} />
-        <span>PRIVATE INVITATION</span>
+        <span>Twilight Garden Invitation</span>
         <Sparkles size={14} />
       </div>
 
       <div className={`door-frame ${opening ? "is-opening" : ""}`} onClick={handleOpen}>
-        {/* Carved gold arch & crest */}
         <div className="door-arch">
           <div className="door-crest">✦</div>
         </div>
 
-        {/* Volumetric light behind doors */}
         <div className="door-light-spill" />
         <div className="door-seam-glow" />
 
-        {/* Left Mahogany & Gold Door */}
         <div className="door-leaf door-left">
           <div className="door-molding-top" />
           <div className="door-molding-bottom" />
@@ -64,7 +60,6 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
           </div>
         </div>
 
-        {/* Right Mahogany & Gold Door */}
         <div className="door-leaf door-right">
           <div className="door-molding-top" />
           <div className="door-molding-bottom" />
@@ -75,10 +70,10 @@ export const LuxuryDoor: React.FC<LuxuryDoorProps> = ({ onOpened }) => {
         </div>
       </div>
 
-      <button className="luxury-btn-gold door-cta" onClick={handleOpen} disabled={opening}>
-        {opening ? "OPENING THE DOORS..." : "OPEN THE LUXURY DOOR"}
+      <button className="luxury-btn-gold" onClick={handleOpen} disabled={opening}>
+        {opening ? "Opening the garden doors..." : "Step through the doors"}
       </button>
-      <p className="door-hint">Best experienced with sound on</p>
-    </div>
+      <p className="door-hint">Click the doors to begin the journey</p>
+    </section>
   );
 };
