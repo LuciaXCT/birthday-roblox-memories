@@ -1,32 +1,23 @@
-# Our Twilight Garden
+# 🎂 Birthday 3D World — Roblox Memory Lane
 
-A cinematic, interactive birthday road trip through shared Roblox memories. The experience is a static React/Vite app with no backend: names, stories, and screenshot uploads are edited in the Customize drawer and persisted in the browser.
+An interactive 3D birthday web application built with **React**, **TypeScript**, **Three.js / React Three Fiber**, **Drei**, **Zustand**, **Troika 3D Text**, and **Tailwind CSS**.
 
-## Local development
+## Features
+- **Stage 1 — 3D Opening Doors:** Animated luxury mahogany & gold double doors that swing open on click.
+- **Stage 2 — Ride Selection:** Choose between a procedural **Roblox Coupe Car** or **Sport Motorcycle**, and ride in **Guided Cruise** or **Manual Driving** mode.
+- **Stage 3 — 3D Garden Town & Memory Lane:** Winding `CatmullRomCurve3` road through pastel houses, instanced trees & flowers, warm lanterns, animated blocky animals, and 3 glowing crystal Memory Stops.
+- **Roblox-Style Character Customizer:** Live 3D updates for skin tone, 5 hair styles, clothing color + 4 procedural patterns, accessories (hat / glasses), and 3D floating name tags (`troika-three-text`).
+- **Birthday Gazebo Finale:** Parchment birthday letter, clickable interactive 3D candle blowout, smoke puffs, instanced confetti explosion, and floating 3D `"Happy Birthday!"` text.
+- **Persistence & Sharing:** All customization saves automatically to browser `localStorage` (`birthday-app-state`). To share your customized birthday surprise with your friend, click **Edit -> Export JSON** to download `birthday-memories.json`, send it to them, and have them click **Import JSON** in their browser.
 
+## Local Setup
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local Vite URL, open the garden doors, choose a ride, and follow the memory arches. Use Auto-Cruise for the guided tour or switch to Manual Drive for WASD/arrows and Space boost. On mobile, touch controls appear below the scene.
-
-## Production build
-
+## Deploy
 ```bash
 npm run build
-npm run preview
+npx vercel deploy --prod
 ```
-
-## GitHub and Vercel
-
-After authenticating the GitHub CLI and Vercel CLI in your terminal:
-
-```bash
-git add .
-git commit -m "feat: build cinematic Roblox birthday road trip"
-git push origin main
-vercel --prod
-```
-
-The project is already Vercel-friendly: Vite outputs the static site to `dist/`, and all runtime personalization stays client-side in localStorage.
