@@ -291,8 +291,8 @@ export const VehicleRig: React.FC = () => {
           </group>
 
           {/* Tandem Riders */}
-          <BlockyCharacter config={char1} position={[0, 0.68, 0.1]} seated scale={0.72} />
-          <BlockyCharacter config={char2} position={[0, 0.68, -0.58]} seated scale={0.72} />
+          <BlockyCharacter config={char1} position={[0, 0.68, 0.1]} seated scale={0.72} nameY={2.35} />
+          <BlockyCharacter config={char2} position={[0, 0.68, -0.58]} seated scale={0.72} nameY={1.95} />
         </group>
       )}
     </group>

@@ -1,7 +1,6 @@
 import React, { useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import { prefersReducedMotion, useJourneyStore } from "../store/useJourneyStore";
 
 // brokie was here >:3 | @quieterdown! | 6767 gng
@@ -45,7 +44,13 @@ export const OpeningDoors: React.FC = () => {
   if (stage !== "doors") return null;
 
   return (
-    <group position={[0, 0, 32]}>
+    <group
+      position={[0, 0, 32]}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!doorsOpening) setDoorsOpening(true);
+      }}
+    >
       {/* Warm doorway light behind the doors */}
       <pointLight ref={lightRef} position={[0, 2.5, -1.5]} color="#ffd580" intensity={1.5} distance={14} />
 
@@ -96,30 +101,6 @@ export const OpeningDoors: React.FC = () => {
         </mesh>
       </group>
 
-      {/* Birthday Title HTML Overlay */}
-      {!doorsOpening && (
-        <Html position={[0, 2.3, 0.45]} center transform distanceFactor={8}>
-          <div className="w-[320px] rounded-2xl border border-amber-300/60 bg-slate-950/85 p-6 text-center shadow-2xl backdrop-blur-md">
-            <p className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-              Special Birthday Adventure
-            </p>
-            <h1 className="font-serif-display mt-1 text-3xl font-bold text-amber-100">
-              Our Roblox Memory World
-            </h1>
-            <p className="mt-2 text-xs text-slate-300">
-              Open the luxury garden doors to begin our journey together.
-            </p>
-            <button
-              type="button"
-              onClick={() => setDoorsOpening(true)}
-              aria-label="Open doors and start birthday journey"
-              className="mt-4 w-full cursor-pointer rounded-full bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg transition hover:brightness-110"
-            >
-              Start Journey
-            </button>
-          </div>
-        </Html>
-      )}
     </group>
   );
 };

@@ -19,6 +19,7 @@ interface BlockyCharacterProps {
   position?: [number, number, number];
   seated?: boolean;
   scale?: number;
+  nameY?: number;
 }
 
 function createClothingTexture(baseColor: string, pattern: CharacterConfig["pattern"]): THREE.CanvasTexture {
@@ -64,6 +65,7 @@ export const BlockyCharacter: React.FC<BlockyCharacterProps> = ({
   position = [0, 0, 0],
   seated = false,
   scale = 1,
+  nameY = 1.95,
 }) => {
   const leftArmRef = useRef<THREE.Mesh>(null);
   const rightArmRef = useRef<THREE.Mesh>(null);
@@ -98,7 +100,7 @@ export const BlockyCharacter: React.FC<BlockyCharacterProps> = ({
         outlineColor="#0f172a"
         anchorX="center"
         anchorY="middle"
-        position={[0, 1.95, 0]}
+        position={[0, nameY, 0]}
         rotation={[0, Math.PI, 0]}
       />
 

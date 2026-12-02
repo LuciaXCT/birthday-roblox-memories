@@ -5,6 +5,7 @@ import { GardenTown } from "./scene/GardenTown";
 import { OpeningDoors } from "./scene/OpeningDoors";
 import { VehicleRig } from "./scene/VehicleRig";
 import { LoadingScreen } from "./components/LoadingScreen";
+import { TitleScreen } from "./components/TitleScreen";
 import { RideSelection } from "./components/RideSelection";
 import { CharacterCustomizer } from "./components/CharacterCustomizer";
 import { MemoryStop } from "./components/MemoryStop";
@@ -91,6 +92,7 @@ export function App() {
 
       {/* UI Overlays */}
       <LoadingScreen />
+      <TitleScreen />
       <RideSelection />
       <CharacterCustomizer />
       <MemoryStop />
