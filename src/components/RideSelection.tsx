@@ -16,8 +16,8 @@ export const RideSelection: React.FC = () => {
   if (stage !== "selection") return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-20 flex justify-center px-4 md:bottom-8">
-      <div className="pointer-events-auto w-full max-w-xl rounded-2xl border border-amber-300/40 bg-slate-950/85 p-5 shadow-2xl backdrop-blur-xl">
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-20 flex justify-center px-4 md:bottom-8 md:justify-end md:pr-8">
+      <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-amber-300/40 bg-slate-950/85 p-5 shadow-2xl backdrop-blur-xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-pink-300">

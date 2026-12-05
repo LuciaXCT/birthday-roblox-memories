@@ -13,6 +13,7 @@ import { MemoryEditor } from "./components/MemoryEditor";
 import { GazeboFinale } from "./components/GazeboFinale";
 import { MobileControls } from "./components/MobileControls";
 import { AudioToggle } from "./components/AudioToggle";
+import { JourneyHud } from "./components/JourneyHud";
 import { useJourneyStore } from "./store/useJourneyStore";
 
 // brokie was here >:3 | @quieterdown! | 6767 gng
@@ -79,7 +80,7 @@ export function App() {
           fov: isMobile ? 75 : 60,
           near: 0.1,
           far: 320,
-          position: [0, 2.35, 39.5],
+          position: [0, 2.7, 45.5],
         }}
         aria-label="3D birthday scene"
       >
@@ -92,6 +93,7 @@ export function App() {
 
       {/* UI Overlays */}
       <LoadingScreen />
+      <JourneyHud />
       <TitleScreen />
       <RideSelection />
       <CharacterCustomizer />

@@ -1,12 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import { Download, RotateCcw, Upload, X } from "lucide-react";
+import { readImageFileSafely } from "../utils/imageFile";
 import { useJourneyStore, type PersistedJourneyData } from "../store/useJourneyStore";
 
 // brokie was here >:3 | @quieterdown! | 6767 gng
+type Status = { tone: "ok" | "error"; message: string } | null;
+
 export const MemoryEditor: React.FC = () => {
   const editing = useJourneyStore((s) => s.editing);
   const setEditing = useJourneyStore((s) => s.setEditing);
   const state = useJourneyStore();
+
+  const [status, setStatus] = useState<Status>(null);
 
   if (!editing || state.currentMemory > 0) return null;
 
@@ -26,6 +31,7 @@ export const MemoryEditor: React.FC = () => {
     a.download = "birthday-memories.json";
     a.click();
     URL.revokeObjectURL(url);
+    setStatus({ tone: "ok", message: "Exported birthday-memories.json." });
   };
 
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -33,9 +39,31 @@ export const MemoryEditor: React.FC = () => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      state.importStateJson(String(reader.result));
+      const ok = state.importStateJson(String(reader.result));
+      setStatus(
+        ok
+          ? { tone: "ok", message: "Memories imported." }
+          : { tone: "error", message: "That file is not a valid birthday memories export." }
+      );
     };
+    reader.onerror = () =>
+      setStatus({ tone: "error", message: "We could not read that JSON file." });
     reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const handleScreenshot = async (idx: number, file: File | undefined) => {
+    if (!file) return;
+    try {
+      const dataUrl = await readImageFileSafely(file);
+      state.updateMemory(idx, { screenshot: dataUrl });
+      setStatus({ tone: "ok", message: `Screenshot added to memory ${idx + 1}.` });
+    } catch (error) {
+      setStatus({
+        tone: "error",
+        message: error instanceof Error ? error.message : "That image could not be added.",
+      });
+    }
   };
 
   return (
@@ -92,25 +120,39 @@ export const MemoryEditor: React.FC = () => {
 
           {state.memories.map((mem, idx) => (
             <div key={idx} className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <strong className="text-amber-300">Memory Stop {idx + 1}</strong>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-400/30">
-                  <Upload size={12} /> Upload Screenshot
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      const reader = new FileReader();
-                      reader.onload = () =>
-                        state.updateMemory(idx, { screenshot: String(reader.result) });
-                      reader.readAsDataURL(f);
-                    }}
-                  />
-                </label>
+                <div className="flex items-center gap-2">
+                  {mem.screenshot && (
+                    <button
+                      type="button"
+                      onClick={() => state.updateMemory(idx, { screenshot: null })}
+                      className="rounded-full bg-rose-500/20 px-3 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/30"
+                    >
+                      Remove image
+                    </button>
+                  )}
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-400/30">
+                    <Upload size={12} /> Upload Screenshot
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => {
+                        void handleScreenshot(idx, e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
               </div>
+              {mem.screenshot && (
+                <img
+                  src={mem.screenshot}
+                  alt={`Memory ${idx + 1} screenshot`}
+                  className="h-20 w-full rounded-lg border border-white/10 object-cover"
+                />
+              )}
               <input
                 value={mem.title}
                 onChange={(e) => state.updateMemory(idx, { title: e.target.value })}
@@ -132,6 +174,22 @@ export const MemoryEditor: React.FC = () => {
               />
             </div>
           ))}
+
+          <p className="text-[11px] leading-relaxed text-slate-400">
+            Screenshots are stored in your browser (max 4 MB each). Export the JSON to keep a backup
+            or move your memories to another device.
+          </p>
+
+          {status && (
+            <p
+              role="status"
+              className={`text-xs font-semibold ${
+                status.tone === "ok" ? "text-emerald-300" : "text-rose-300"
+              }`}
+            >
+              {status.message}
+            </p>
+          )}
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
@@ -139,18 +197,21 @@ export const MemoryEditor: React.FC = () => {
             <button
               type="button"
               onClick={handleExport}
-              className="flex min-h-10 items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20"
+              className="flex min-h-11 items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20"
             >
               <Download size={14} /> Export JSON
             </button>
-            <label className="flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20">
+            <label className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20">
               <Upload size={14} /> Import JSON
               <input type="file" accept="application/json" hidden onChange={handleImport} />
             </label>
             <button
               type="button"
-              onClick={state.resetDefaults}
-              className="flex min-h-10 items-center gap-1.5 rounded-xl bg-rose-500/20 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/30"
+              onClick={() => {
+                state.resetDefaults();
+                setStatus({ tone: "ok", message: "Reset to the default memories." });
+              }}
+              className="flex min-h-11 items-center gap-1.5 rounded-xl bg-rose-500/20 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/30"
             >
               <RotateCcw size={14} /> Reset
             </button>
@@ -158,7 +219,7 @@ export const MemoryEditor: React.FC = () => {
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="min-h-10 rounded-full bg-amber-400 px-5 py-2 text-xs font-bold text-slate-950 hover:brightness-110"
+            className="min-h-11 rounded-full bg-amber-400 px-5 py-2 text-xs font-bold text-slate-950 hover:brightness-110"
           >
             Save &amp; Close
           </button>

@@ -1,5 +1,6 @@
 import React from "react";
 import { Cake, RotateCcw } from "lucide-react";
+import { playCandleFanfare, unlockAudio } from "../audio/soundscape";
 import { useJourneyStore } from "../store/useJourneyStore";
 
 // brokie was here >:3 | @quieterdown! | 6767 gng
@@ -16,9 +17,15 @@ export const GazeboFinale: React.FC = () => {
 
   if (stage !== "finale") return null;
 
+  const blowCandle = () => {
+    unlockAudio();
+    playCandleFanfare();
+    setCandleLit(false);
+  };
+
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4 md:bottom-8">
-      <div className="pointer-events-auto max-h-[60vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-amber-400/60 bg-amber-50/95 p-6 text-slate-900 shadow-2xl backdrop-blur-xl">
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4 md:bottom-8 md:justify-end md:pr-8">
+      <div className="pointer-events-auto max-h-[60vh] w-full max-w-md overflow-y-auto rounded-2xl border border-amber-400/60 bg-amber-50/95 p-6 text-slate-900 shadow-2xl backdrop-blur-xl">
         <div className="flex items-center gap-2 text-amber-800">
           <Cake size={22} />
           <span className="text-xs font-bold uppercase tracking-wider">
@@ -52,9 +59,9 @@ export const GazeboFinale: React.FC = () => {
           {candleLit ? (
             <button
               type="button"
-              onClick={() => setCandleLit(false)}
+              onClick={blowCandle}
               aria-label="Blow out the birthday candle"
-              className="flex-1 min-h-12 cursor-pointer rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:brightness-110"
+              className="min-h-12 flex-1 cursor-pointer rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:brightness-110"
             >
               Blow the Candle
             </button>
@@ -63,7 +70,7 @@ export const GazeboFinale: React.FC = () => {
               type="button"
               onClick={restartJourney}
               aria-label="Replay birthday journey"
-              className="flex flex-1 min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-amber-200 hover:bg-slate-800"
+              className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-amber-200 hover:bg-slate-800"
             >
               <RotateCcw size={16} />
               Ride Again

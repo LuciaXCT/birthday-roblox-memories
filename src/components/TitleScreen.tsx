@@ -1,5 +1,6 @@
 import React from "react";
 import { Sparkles } from "lucide-react";
+import { playDoorChime, unlockAudio } from "../audio/soundscape";
 import { useJourneyStore } from "../store/useJourneyStore";
 
 // brokie was here >:3 | @quieterdown! | 6767 gng
@@ -10,9 +11,16 @@ export const TitleScreen: React.FC = () => {
 
   if (stage !== "doors" || doorsOpening) return null;
 
+  const openDoors = () => {
+    unlockAudio();
+    playDoorChime();
+    setDoorsOpening(true);
+  };
+
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center p-4">
-      <div className="pointer-events-auto w-full max-w-sm rounded-2xl border border-amber-300/60 bg-slate-950/80 p-6 text-center shadow-2xl backdrop-blur-xl">
+    // Anchored low so the golden gateway and both doors stay fully visible above the card.
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-20 flex justify-center px-4 md:inset-x-auto md:bottom-8 md:left-8 md:justify-start">
+      <div className="pointer-events-auto w-full max-w-sm rounded-2xl border border-amber-300/60 bg-slate-950/80 p-5 text-center shadow-2xl backdrop-blur-xl md:text-left">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-xs font-semibold text-amber-200">
           <Sparkles size={14} />
           <span>Special Birthday Adventure</span>
@@ -21,13 +29,13 @@ export const TitleScreen: React.FC = () => {
           Our Roblox Memory World
         </h1>
         <p className="mt-2 text-sm text-slate-300">
-          Open the luxury garden doors to begin our 3D journey together.
+          Open the garden doors to begin our 3D journey together.
         </p>
         <button
           type="button"
-          onClick={() => setDoorsOpening(true)}
+          onClick={openDoors}
           aria-label="Open doors and start birthday journey"
-          className="mt-5 min-h-12 w-full cursor-pointer rounded-full bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:brightness-110"
+          className="mt-4 min-h-12 w-full cursor-pointer rounded-full bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:brightness-110"
         >
           Open Doors &amp; Start
         </button>

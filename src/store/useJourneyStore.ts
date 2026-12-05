@@ -177,7 +177,12 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
     }),
   importStateJson: (raw) => {
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw) as Partial<PersistedJourneyData> | null;
+      if (!parsed || typeof parsed !== "object") return false;
+      const looksLikeExport = Boolean(
+        parsed.char1 || parsed.char2 || parsed.memories || parsed.letter
+      );
+      if (!looksLikeExport) return false;
       set({
         char1: { ...DEFAULT_PERSISTED.char1, ...(parsed.char1 || {}) },
         char2: { ...DEFAULT_PERSISTED.char2, ...(parsed.char2 || {}) },
